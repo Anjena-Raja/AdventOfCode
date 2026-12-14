@@ -15,16 +15,29 @@
 				do (add_to_table (parse-integer line) table))
 			(close stream))))
 
+(defun adjust_max (key value table top_3_vec)
+	(if (or (null (aref top_3_vec 2)) (> value (gethash (aref top_3_vec 2) table)))
+		(setf (aref top_3_vec 2) key)
+		(return-from adjust_max))
+
+	(if (or (null (aref top_3_vec 1)) (> value (gethash (aref top_3_vec 1) table)))
+		(rotatef (aref top_3_vec 1) (aref top_3_vec 2))
+		(return-from adjust_max))
+
+	(if (or (null (aref top_3_vec 0)) (> value (gethash (aref top_3_vec 0) table)))
+		(rotatef (aref top_3_vec 0) (aref top_3_vec 1))
+		(return-from adjust_max)))
+
+
 (defun compute_max (table)
-	(let ((first_big nil))
+	(let ((top_3 (vector nil nil nil)))
 		(maphash #'(lambda (key value)
-			(when (or (eq first_big nil) (> value (gethash first_big table)))
-				(setf first_big key)))
+			(adjust_max key value table top_3))
 			table)
-		first_big))
+		top_3))
 
 (defun main ()
 	(let ((table (make-hash-table)))
 		(read_input table)
-		(format t "~a" (compute_max table))))
+		(format t "~a~%" (reduce #'* (compute_max table)))))
 
