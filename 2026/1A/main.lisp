@@ -15,7 +15,16 @@
 				do (add_to_table (parse-integer line) table))
 			(close stream))))
 
+(defun compute_max (table)
+	(let ((first_big nil))
+		(maphash #'(lambda (key value)
+			(when (or (eq first_big nil) (> value (gethash first_big table)))
+				(setf first_big key)))
+			table)
+		first_big))
+
 (defun main ()
 	(let ((table (make-hash-table)))
-		(read_input table)))
+		(read_input table)
+		(format t "~a" (compute_max table))))
 
