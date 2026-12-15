@@ -16,7 +16,21 @@ fn main()
 
 	for ch in contents.chars()
 	{
-		println!("{ch}");
+		println!("{ch}: {}", char_instr_to_int(ch));
 	}
 
+}
+
+fn char_instr_to_int(instruction: char) -> i8
+{
+	match instruction
+	{
+		'r' => 0,
+		'o' => 1,
+		'y' => 2,
+		'g' => 3,
+		'b' => 4,
+		'v' => 5,
+		_ => -1
+	}
 }
