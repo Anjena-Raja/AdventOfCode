@@ -1,7 +1,7 @@
 #include <fstream>
 #include <iostream>
 
-constexpr NUM_COLORS{6};
+constexpr int NUM_COLORS{6};
 int charInstrToInt(char);
 
 int main(int argc, char* argv[])
