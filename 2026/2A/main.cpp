@@ -1,6 +1,7 @@
 #include <fstream>
 #include <iostream>
 
+constexpr NUM_COLORS{6};
 int charInstrToInt(char);
 
 int main(int argc, char* argv[])
@@ -25,10 +26,10 @@ int main(int argc, char* argv[])
 	while (inf >> instruction)
 	{
 		instruction_val = charInstrToInt(instruction);
-		shift = (instruction_val - current_val + 6) % 6;
-		shift = shift + (6 - shift) / 6 * 6;
+		shift = (instruction_val - current_val + NUM_COLORS) % NUM_COLORS;
+		shift = shift + (NUM_COLORS - shift) / NUM_COLORS * NUM_COLORS;
 		steps += shift;
-		current_val = (current_val + shift) % 6;
+		current_val = (current_val + shift) % NUM_COLORS;
 	}
 
 	std::cout << steps << std::endl;
