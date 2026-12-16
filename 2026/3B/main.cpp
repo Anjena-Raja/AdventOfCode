@@ -45,8 +45,7 @@ int main(int argc, char* argv[])
 int additional_squares(unsigned char row, unsigned char col, const std::vector<std::unordered_set<unsigned char>>& trees_by_row)
 {
 	int num_squares{0};
-	//We assume this current row, col is the bottom row of the square
-	for (unsigned char left_mid_row{0}; left_mid_row < row; ++left_mid_row)
+	for (unsigned char left_mid_row{0}; left_mid_row <= row; ++left_mid_row)
 	{
 		for (unsigned char left_mid_col : trees_by_row[left_mid_row])
 		{
@@ -62,12 +61,5 @@ int additional_squares(unsigned char row, unsigned char col, const std::vector<s
 		}
 	}
 
-	//For non-tilted squares
-	for (unsigned char tree : trees_by_row[row])
-	{
-		int top_row{static_cast<int>(row - (col - tree))};
-		if (top_row >= 0 && trees_by_row[top_row].contains(col) && trees_by_row[top_row].contains(tree))
-			++num_squares;
-	}
 	return num_squares;
 }
