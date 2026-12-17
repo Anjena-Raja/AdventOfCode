@@ -1,5 +1,27 @@
 #!/bin/zsh
 
+function num_additional_squares
+{
+	local row=$1
+	local col=$2
+	local num_squares=0
+	local stop_len=$(( row < col ? row : col ))
+
+	for i in $(seq 1 $stop_len)
+	do
+		local top_row=$(( row - i ))
+		local lower_left=${${trees_mat[$row]}[$col - $i]}
+		local upper_left=${${trees_mat[$top_row]}[$col - $i]}
+		local upper_right=${${trees_mat[$top_row]}[$col]}
+		if [[ $lower_left = "#" && $upper_left = "#" && $upper_right = "#" ]]
+		then
+			(( num_squares++ ))
+		fi
+	done
+
+	echo $num_squares
+}
+
 if [ "$#" != 1 ]
 then
 	echo "Expects one command line argument of input file."
@@ -25,10 +47,10 @@ do
 	do
 		if [ ${line[$col]} = "#" ]
 		then
-			#check if valid square and increment if so
+			(( squares+=$(num_additional_squares $row $col) ))
 		fi
 	done
 done
 
 echo "$squares"
-		
+
