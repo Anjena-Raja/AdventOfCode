@@ -49,21 +49,15 @@ int numInstructions(std::string_view v)
 bool isMatch(std::string_view pattern, std::string_view target)
 {
 	std::string mut_pattern{pattern};
-	std::string_view comp;
-	const int pattern_len{static_cast<int>(pattern.length())};
-	int match_i{pattern_len};
+	char* comp{nullptr};
 
-	while (match_i < target.length())
+	for (size_t i{pattern.length()}; i < target.length(); ++i)
 	{
-		comp = target.substr(match_i, pattern_len);
-		for (int j{0}; j < comp.length(); ++j)
-		{
-			if (mut_pattern[j] != comp[j] && mut_pattern[j] == '?')
-				mut_pattern[j] = comp[j];
-			else if (mut_pattern[j] != comp[j] && comp[j] != '?')
-				return false;
-		}
-		match_i += pattern_len;
+		comp = &mut_pattern[i % pattern.length()];
+		if (target[i] != *comp && *comp == '?')
+			*comp = target[i];
+		else if (target[i] != *comp && target[i] != '?')
+			return false;
 	}
 	return true;
 }
