@@ -1,10 +1,31 @@
+#include <fstream>
 #include <iostream>
 #include <string_view>
 
 int numInstructions(std::string_view);
 
-int main()
+int main(int argc, char* argv[])
 {
+	if (argc != 2)
+	{
+		std::cerr << "Expects one command line argument of input file." << std::endl;
+		return 1;
+	}
+
+	std::ifstream inf{argv[1]};
+
+	if (!inf)
+	{
+		std::cerr << "Could not open file." << std::endl;
+		return 2;
+	}
+
+	unsigned long long int total_instructions{0};
+	std::string barcode;
+	while (std::getline(inf, barcode))
+		total_instructions += numInstructions(barcode);
+
+	std::cout << total_instructions << std::endl;
 	return 0;
 }
 
