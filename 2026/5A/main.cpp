@@ -4,9 +4,12 @@
 #include <string>
 #include <format>
 #include <algorithm>
+#include <numeric>
 #include <iostream>
 
 void applyButtons(const std::unordered_set<int>&, const std::vector<std::function<int(int)>>&, std::unordered_set<int>&);
+
+constexpr int NUM_PRESSES{3};
 
 int main()
 {
@@ -19,20 +22,24 @@ int main()
 			std::replace(num_str.begin(), num_str.end(), '1', '9');
 			return std::stoi(num_str);},
 		[](int val) -> int {return val * 7;},
-		[](int val) -> int {return std::stoi(std::format("{:o}", val));},
 		[](int val) -> int {std::string num_str(std::to_string(val));
 			std::replace(num_str.begin(), num_str.end(), '0', '9');
 			return std::stoi(num_str);},
+		[](int val) -> int {return std::stoi(std::format("{:o}", val));},
 		[](int val) -> int {return val / 10;},
 	
 	};
 
-	std::unordered_set<int> zero_presses{0};
-	std::unordered_set<int> one_press{};
-	applyButtons(zero_presses, buttons, one_press);
-	for (int output : one_press)
-		std::cout << output << std::endl;
+	std::unordered_set<int> outputs[NUM_PRESSES + 1];
+	outputs[0].insert(0);
+	for (int i{1}; i <= NUM_PRESSES; ++i)
+		applyButtons(outputs[i - 1], buttons, outputs[i]);
 
+	std::unordered_set<int> all_outputs;
+	for (std::unordered_set<int> output_set : outputs)
+		all_outputs.insert_range(output_set);
+
+	std::cout << std::accumulate(all_outputs.begin(), all_outputs.end(), 0) << std::endl;
 	return 0;
 }
 
