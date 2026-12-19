@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <format>
+#include <fstream>
 #include <functional>
 #include <iostream>
 #include <numeric>
@@ -15,9 +16,25 @@ void applyButtons(const std::unordered_set<int>&, const std::vector<std::functio
 
 constexpr int NUM_PRESSES{3};
 
-int main()
+int main(int argc, char* argv[])
 {
-	std::string line("[4] [*9] [6] [/2] [1->9] [*7] [0->9] [oct] [bksp]");
+	if (argc != 2)
+	{ std::cerr << "Expects one command line argument of input file." << std::endl;
+		return 1;
+	}
+
+	std::ifstream inf{argv[1]};
+
+	if (!inf)
+	{
+		std::cerr << "Could not open file." << std::endl;
+		return 2;
+	}
+
+	std::string line;
+	if (!std::getline(inf, line))
+		throw std::invalid_argument("File has invalid format");
+
 	std::vector<std::function<int(int)>> buttons{};
 	addButtons(line, buttons);
 
