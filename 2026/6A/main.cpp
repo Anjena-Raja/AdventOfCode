@@ -1,3 +1,4 @@
+#include <array>
 #include <fstream>
 #include <iostream>
 #include <regex>
@@ -5,7 +6,10 @@
 #include <unordered_map>
 #include <unordered_set>
 
+constexpr int MAX_CONNECTIONS{4};
+
 void addConnections(const std::string&, std::unordered_map<int, std::unordered_set<int>>&);
+void initializeConnectionCounts(std::array<std::unordered_set<int>, MAX_CONNECTIONS + 1>&, const std::unordered_map<int, std::unordered_set<int>>&);
 
 int main(int argc, char* argv[])
 {
@@ -24,14 +28,17 @@ int main(int argc, char* argv[])
 
 	std::string line;
 	std::unordered_map<int, std::unordered_set<int>> connections{};
+	std::array<std::unordered_set<int>, MAX_CONNECTIONS + 1> num_connections{};
 
 	while (std::getline(inf, line))
 		addConnections(line, connections);
 
-	for (const std::pair<int, std::unordered_set<int>> num_and_connections : connections)
+	initializeConnectionCounts(num_connections, connections);
+
+	for (int i{0}; i <= MAX_CONNECTIONS; ++i)
 	{
-		std::cout << num_and_connections.first << ": ";
-		for (int num : num_and_connections.second)
+		std::cout << i << ": ";
+		for (int num : num_connections[i])
 			std::cout << num << ", ";
 		std::cout << std::endl;
 	}
@@ -57,4 +64,14 @@ void addConnections(const std::string& line, std::unordered_map<int, std::unorde
 			connections[connect_num].insert(source);
 		}
 	);
+}
+
+void initializeConnectionCounts(std::array<std::unordered_set<int>, MAX_CONNECTIONS + 1>& num_connections, const std::unordered_map<int, std::unordered_set<int>>& connections)
+{
+	for (const std::pair<int, std::unordered_set<int>>& num_to_connections : connections)
+	{
+		const int source{num_to_connections.first};
+		const std::unordered_set<int>& connected_nodes{num_to_connections.second};
+		num_connections[connected_nodes.size()].insert(source);
+	}
 }
