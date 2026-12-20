@@ -10,6 +10,7 @@ constexpr int MAX_CONNECTIONS{4};
 
 void addConnections(const std::string&, std::unordered_map<int, std::unordered_set<int>>&);
 void initializeConnectionCounts(std::array<std::unordered_set<int>, MAX_CONNECTIONS + 1>&, const std::unordered_map<int, std::unordered_set<int>>&);
+void removeEdges(std::unordered_map<int, std::unordered_set<int>>&, std::array<std::unordered_set<int>, MAX_CONNECTIONS + 1>&);
 
 int main(int argc, char* argv[])
 {
@@ -35,13 +36,10 @@ int main(int argc, char* argv[])
 
 	initializeConnectionCounts(num_connections, connections);
 
-	for (int i{0}; i <= MAX_CONNECTIONS; ++i)
-	{
-		std::cout << i << ": ";
-		for (int num : num_connections[i])
-			std::cout << num << ", ";
-		std::cout << std::endl;
-	}
+	while (connections.size() > 1)
+		removeEdges(connections, num_connections);
+
+	std::cout << *num_connections[0].begin() << std::endl;
 
 	return 0;
 }
@@ -73,5 +71,24 @@ void initializeConnectionCounts(std::array<std::unordered_set<int>, MAX_CONNECTI
 		const int source{num_to_connections.first};
 		const std::unordered_set<int>& connected_nodes{num_to_connections.second};
 		num_connections[connected_nodes.size()].insert(source);
+	}
+}
+
+void removeEdges(std::unordered_map<int, std::unordered_set<int>>& connections, std::array<std::unordered_set<int>, MAX_CONNECTIONS + 1>& num_connections)
+{
+	std::unordered_set<int> edge_vals{};
+	for (int i{0}; i < MAX_CONNECTIONS; ++i)
+		edge_vals.merge(num_connections[i]);
+
+	for (int edge_num : edge_vals)
+	{
+		for (int connected_node : connections[edge_num])
+			if (!edge_vals.contains(connected_node))
+			{
+				num_connections[connections[connected_node].size()].erase(connected_node);
+				num_connections[connections[connected_node].size() - 1].insert(connected_node);
+				connections[connected_node].erase(edge_num);
+			}
+		connections.erase(edge_num);
 	}
 }
