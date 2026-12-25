@@ -1,17 +1,31 @@
 #include "location.hpp"
+
+#include <fstream>
 #include <iostream>
 
-int main()
+int main(int argc, char* argv[])
 {
-	Location::addLocation("X is at 123,456");
-	Location::addLocation("Y is -2,+8 from X");
-	Location::addLocation("Z is between X and Y");
-	
-	std::pair<int, int> loc{Location::lookupCoordinates("X")};
-	std::cout << "X: " << loc.first << ", " << loc.second << std::endl;
-	loc = Location::lookupCoordinates("Y");
-	std::cout << "Y: " << loc.first << ", " << loc.second << std::endl;
-	loc = Location::lookupCoordinates("Z");
-	std::cout << "Z: " << loc.first << ", " << loc.second << std::endl;
+	if (argc != 2)
+	{ std::cerr << "Expects one command line argument of input file." << std::endl;
+		return 1;
+	}
+
+	std::ifstream inf{argv[1]};
+
+	if (!inf)
+	{
+		std::cerr << "Could not open file." << std::endl;
+		return 2;
+	}
+
+	std::string line;
+
+	while (std::getline(inf, line))
+		Location::addLocation(line);
+
+	const std::pair<int, int> shovel_loc{Location::lookupCoordinates("SHOVEL")};
+
+	std::cout << shovel_loc.first << ',' << shovel_loc.second << std::endl;
+
 	return 0;
 }
